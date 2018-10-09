@@ -110,8 +110,21 @@ public abstract class ConstraintHelper extends View {
     public void setReferencedIds(int[] ids) {
         mCount = 0;
         for (int i = 0; i < ids.length; i++) {
-            setTag(ids[i], null);
+            setReferenceId(ids[i]);
         }
+    }
+
+    /**
+     * @hide
+     * Helpers typically reference a collection of ids
+     * @param referenceId referenced Id
+     */
+    private void setReferenceId(int referenceId) {
+        if (mCount + 1 > mIds.length) {
+            mIds = Arrays.copyOf(mIds, mIds.length * 2);
+        }
+        mIds[mCount] = referenceId;
+        mCount++;
     }
 
     /**
@@ -119,11 +132,7 @@ public abstract class ConstraintHelper extends View {
      */
     @Override
     public void setTag(int tag, Object value) {
-        if (mCount + 1 > mIds.length) {
-            mIds = Arrays.copyOf(mIds, mIds.length * 2);
-        }
-        mIds[mCount] = tag;
-        mCount++;
+        super.setTag(tag, value);
     }
 
     /**
@@ -172,29 +181,29 @@ public abstract class ConstraintHelper extends View {
             return;
         }
         idString = idString.trim();
-        int tag = 0;
+        int id = 0;
         try {
             Class res = R.id.class;
             Field field = res.getField(idString);
-            tag = field.getInt(null);
+            id = field.getInt(null);
         }
         catch (Exception e) {
             // Do nothing
         }
-        if (tag == 0) {
-            tag = myContext.getResources().getIdentifier(idString, "id",
+        if (id == 0) {
+            id = myContext.getResources().getIdentifier(idString, "id",
                     myContext.getPackageName());
         }
-        if (tag == 0 && isInEditMode() && getParent() instanceof ConstraintLayout) {
+        if (id == 0 && isInEditMode() && getParent() instanceof ConstraintLayout) {
             ConstraintLayout constraintLayout = (ConstraintLayout) getParent();
             Object value = constraintLayout.getDesignInformation(0, idString);
             if (value != null && value instanceof Integer) {
-                tag = (Integer) value;
+                id = (Integer) value;
             }
         }
 
-        if (tag != 0) {
-            setTag(tag, null);
+        if (id != 0) {
+            setReferenceId(id);
         } else {
             Log.w("ConstraintHelper", "Could not find id of \""+idString+"\"");
         }
