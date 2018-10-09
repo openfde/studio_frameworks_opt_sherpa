@@ -119,6 +119,7 @@ public abstract class ConstraintHelper extends View {
      */
     @Override
     public void setTag(int tag, Object value) {
+        super.setTag(tag, value);
         if (mCount + 1 > mIds.length) {
             mIds = Arrays.copyOf(mIds, mIds.length * 2);
         }
